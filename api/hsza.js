@@ -251,6 +251,30 @@ function imageType(b) {
   return 'image/jpeg';
 }
 
+// Cloudflare-in əsl səbəbini istifadəçiyə göstərir (hesab ID-si gizlədilir)
+async function cloudflareError(r, id) {
+  const raw = (await r.text().catch(() => '')).split(id).join('***');
+  console.error('Cloudflare', r.status, raw.slice(0, 800));
+  let msg = raw, codes = [];
+  try {
+    const list = JSON.parse(raw).errors || [];
+    msg = list.map(e => e.message).join('; ') || raw;
+    codes = list.map(e => Number(e.code));
+  } catch {}
+  msg = String(msg).replace(/\s+/g, ' ').slice(0, 250);
+  if (/flagged|nsfw|safety|moderat/i.test(msg)) return new Err(400, 'Cloudflare-in təhlükəsizlik filtri bu təsviri qəbul etmədi. Başqa sözlərlə yaz.');
+  if (r.status === 429) return new Err(429, 'Şəkil limiti doldu. Gündəlik limit Bakı vaxtı ilə 04:00-da yenilənir.');
+  if (codes.some(c => c === 7000 || c === 7003) || /could not route|object identifier/i.test(msg)) {
+    return new Err(502, 'CF_ACCOUNT_ID səhvdir. Cloudflare-də Workers AI → Use REST API səhifəsindən Account ID-ni yenidən kopyala.');
+  }
+  if ([401, 403].includes(r.status) || /authenticat|authoriz|invalid request headers|token/i.test(msg)) {
+    return new Err(502, 'CF_API_TOKEN qəbul olunmadı. Workers AI → Use REST API səhifəsində yeni token yarat. Cloudflare: ' + msg);
+  }
+  const e = new Err(502, `Cloudflare xətası (${r.status}): ${msg}`);
+  e.retry = [400, 404, 422, 500].includes(r.status);
+  return e;
+}
+
 async function geminiSpeech(t) {
   const r = await fetch(URLS.gemini + '/interactions', {
     method: 'POST',
@@ -350,16 +374,25 @@ const actions = {
       prompt = await askText('Turn the user text into one English prompt for an image model, under 120 words. Keep every subject and detail the user gave. You may add fitting lighting, composition and style, but no new subjects. Any text that must appear in the picture stays in its original language inside quotes. Output only the prompt.', prompt)
         .catch(e => { console.error('prompt', e.message); return ''; }) || prompt;
     }
-    const long = b.best ? 1664 : 1280, short = b.best ? 1248 : 720;
-    const form = new FormData();
-    form.append('prompt', prompt);
-    form.append('width', String(b.tall ? short : long));
-    form.append('height', String(b.tall ? long : short));
-    const r = await fetch(`${URLS.cf}/accounts/${id}/ai/run/${b.best ? IMAGE_BEST : IMAGE_FAST}`, {
-      method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form,
-    });
-    if (r.status === 429) throw new Err(429, 'Şəkil limiti doldu. Gündəlik limit Bakı vaxtı ilə 04:00-da yenilənir.');
-    if (!r.ok) throw await upstreamError(r, 'Cloudflare');
+    const draw = (model, long, short) => {
+      const form = new FormData();
+      form.append('prompt', prompt);
+      form.append('width', String(b.tall ? short : long));
+      form.append('height', String(b.tall ? long : short));
+      return fetch(`${URLS.cf}/accounts/${id}/ai/run/${model}`, {
+        method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form,
+      });
+    };
+    let r = b.best ? await draw(IMAGE_BEST, 1664, 1248) : await draw(IMAGE_FAST, 1280, 720);
+    if (!r.ok) {
+      let why = await cloudflareError(r, id);
+      // Ölçü və ya model problemi ola bilər: standart ölçü ilə bir dəfə də sına
+      if (why.retry) {
+        r = await draw(IMAGE_FAST, 1024, 1024);
+        if (!r.ok) why = await cloudflareError(r, id);
+      }
+      if (!r.ok) throw why;
+    }
     const j = await r.json();
     const data = j.result?.image || j.image;
     if (!data) throw new Err(502, 'Cloudflare şəkil qaytarmadı. Təsviri dəyişib yenə sına.');
