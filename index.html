@@ -6,208 +6,465 @@
 <meta name="robots" content="noindex">
 <title>HSZA</title>
 <style>
-:root{--bg:#eef3f2;--card:#fff;--ink:#12302f;--dim:#557170;--line:#cfdcda;--brand:#0c5a57;--on:#fff;--saf:#e39a12;--bad:#a92b1c;--code:#0d2625}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1f1e;--card:#132d2b;--ink:#e6f0ee;--dim:#9bb5b2;--line:#274542;--brand:#f0b03a;--on:#1c1503;--saf:#f0b03a;--bad:#ff9a8a;--code:#061413}}
+:root{--bg:#eef3f2;--card:#fff;--ink:#12302f;--dim:#4f6b69;--line:#cfdcda;--brand:#0c5a57;--on:#fff;--saf:#e39a12;--bad:#a92b1c;--code:#0d2625}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1f1e;--card:#132d2b;--ink:#e6f0ee;--dim:#9bb5b2;--line:#274542;--brand:#f0b03a;--on:#1c1503;--saf:#f0b03a;--bad:#ff9a8a;--code:#061413;color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
-button,textarea,input{font:inherit;color:inherit}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;display:flex;height:100dvh;overflow:hidden}
+button,textarea,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--saf);outline-offset:2px}
 [hidden]{display:none!important}
-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
-.logo{font-weight:900;font-size:22px;letter-spacing:.02em}
-header button{min-height:44px;padding:0 8px;color:var(--dim)}
-main{flex:1;overflow-y:auto;padding:18px 16px}
-.wrap{max-width:740px;margin:0 auto}
-.hello{padding:7vh 0 0}
-.hello h1{font-size:clamp(30px,8.5vw,48px);line-height:1.08;margin:0 0 12px;font-weight:850;text-wrap:balance}
-.hello p{color:var(--dim);margin:0 0 20px;max-width:46ch}
+h2{font-size:22px;margin:0 0 6px;line-height:1.2}
+.dim{color:var(--dim)}.bad{color:var(--bad)}.small{font-size:14px}
+aside{width:280px;flex:none;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px 12px}
+.logo{font-weight:900;font-size:24px;padding:4px 8px 12px}
+#chats{flex:1;overflow-y:auto;margin:10px 0}
+.chat{display:flex;border-radius:10px}
+.chat button:first-child{flex:1;min-width:0;text-align:left;padding:0 10px;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat button+button{width:44px;color:var(--dim);font-size:20px}
+.chat.on{background:var(--bg);font-weight:650}
+.side{text-align:left;min-height:44px;padding:0 10px;border-radius:10px}
+.side:hover,.chat:hover{background:var(--bg)}
+.primary{background:var(--saf);color:#1c1503;font-weight:700;border-radius:12px;min-height:46px;padding:0 16px}
+.plain{border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 16px}
+#shade{position:fixed;inset:0;background:#0008;z-index:4}
+#page{flex:1;min-width:0;display:flex;flex-direction:column}
+header{display:none;align-items:center;justify-content:space-between;padding:max(6px,env(safe-area-inset-top)) 10px 6px;border-bottom:1px solid var(--line);font-weight:900;font-size:20px}
+header button{min-width:44px;min-height:44px;font-size:22px;font-weight:400}
+main{flex:1;overflow-y:auto;padding:20px 16px}
+.wrap{max-width:780px;margin:0 auto}
+.hello{padding-top:7vh}
+.hello h1{font-size:clamp(30px,8vw,48px);line-height:1.08;margin:0 0 12px;font-weight:850;text-wrap:balance}
 .try{display:block;width:100%;text-align:left;padding:13px 0;border-top:1px solid var(--line)}
-.msg{margin:0 0 20px;overflow-wrap:anywhere}
+.msg{margin:0 0 22px;overflow-wrap:anywhere}
 .me{background:var(--brand);color:var(--on);padding:10px 14px;border-radius:16px 16px 4px 16px;width:fit-content;max-width:86%;margin-left:auto;white-space:pre-wrap}
-.ai p{margin:0 0 10px;white-space:pre-wrap}
-.ai img,.ai video{display:block;max-width:100%;border-radius:12px}
+.me img{display:block;max-width:220px;max-height:220px;border-radius:10px;margin-bottom:6px}
+.ai p{margin:0 0 10px}
+.ai h3{font-size:18px;margin:16px 0 6px}
+.ai ul,.ai ol{margin:0 0 10px;padding-left:24px}
+.ai img,.ai video{display:block;max-width:100%;max-height:70vh;border-radius:12px;background:#000}
 .ai audio{width:100%}
+.ai a{color:inherit}
 .ai code{font-family:ui-monospace,monospace;font-size:.9em}
+.scroll{overflow-x:auto;margin-bottom:10px}
+table{border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 12px 7px 0;text-align:left;vertical-align:top}
 .code{background:var(--code);color:#e3efed;border-radius:12px;margin:0 0 12px;overflow:hidden}
-.code div{display:flex;justify-content:space-between;align-items:center;padding:0 6px 0 14px;font-size:13px;color:#a9c4c1}
-.code button{min-height:44px;padding:0 10px;color:#ffd27a}
-.code pre{margin:0;padding:4px 14px 14px;overflow-x:auto;font-size:13.5px;line-height:1.5}
-.code iframe{width:100%;height:420px;border:0;background:#fff;display:block}
+.code>div{display:flex;justify-content:space-between;align-items:center;padding:0 6px 0 14px;font-size:13px;color:#a9c4c1;flex-wrap:wrap}
+.code button{min-height:44px;padding:0 9px;color:#ffd27a}
+.code pre{margin:0;padding:4px 14px 14px;overflow:auto;max-height:480px;font-size:13.5px;line-height:1.5}
+.code iframe{width:100%;height:480px;border:0;background:#fff;display:block}
+.code iframe:fullscreen{height:100%}
 .acts{display:flex;gap:16px;flex-wrap:wrap}
 .acts button,.acts a{color:var(--dim);font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0;text-decoration:underline;text-underline-offset:3px}
-.bad{color:var(--bad)}
-.wait{color:var(--dim)}
+details{margin:4px 0 8px}summary{cursor:pointer;min-height:36px;color:var(--dim)}
 footer{border-top:1px solid var(--line);background:var(--card);padding:8px 12px max(10px,env(safe-area-inset-bottom))}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}
-.modes button{min-height:44px;border-radius:10px;font-size:14px;color:var(--dim);padding:0 2px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
+.modes button{min-height:42px;border-radius:10px;font-size:14px;color:var(--dim)}
 .modes [aria-pressed=true]{background:var(--brand);color:var(--on);font-weight:700}
+.opts{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:14px}
+.opts label{display:flex;align-items:center;gap:7px;min-height:40px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand)}
+select,.in{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:42px;padding:0 10px;max-width:100%}
+.opts select{max-width:46vw;min-height:40px}
 .row{display:flex;gap:8px;align-items:flex-end}
-textarea{flex:1;min-width:0;resize:none;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;max-height:150px}
-.send{background:var(--saf);color:#1c1503;font-weight:700;border-radius:12px;min-height:48px;padding:0 16px}
-.send:disabled{opacity:.5}
-.opt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);min-height:40px}
-.opt input{width:20px;height:20px;accent-color:var(--brand)}
-#login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:24px}
-#login form{width:100%;max-width:340px}
-#login h1{font-size:60px;font-weight:900;margin:0;line-height:1}
-#login p{color:var(--dim)}
-#login input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:6px 0 10px}
-#login .send{width:100%}
+textarea{flex:1;min-width:0;resize:none;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;max-height:180px;width:100%}
+#attach{width:46px;min-height:46px;font-size:24px;border:1px solid var(--line);border-radius:12px;flex:none}
+#files{display:flex;gap:6px;flex-wrap:wrap}
+#files button{background:var(--bg);border-radius:8px;padding:0 10px;min-height:36px;font-size:13px;margin-bottom:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:88dvh;overflow:auto;padding:20px}
+dialog::backdrop{background:#0009}
+.field{display:block;margin:12px 0}.field>span{display:block;font-size:14px;color:var(--dim);margin-bottom:4px}.field .in{width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.item{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.clip{border-top:1px solid var(--line);padding:10px 0}
+#login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:24px;z-index:9}
+#login form{width:100%;max-width:340px}#login h1{font-size:60px;font-weight:900;margin:0;line-height:1}
+#login input{width:100%;min-height:48px;margin:6px 0 10px}#login .primary{width:100%}
+@media(max-width:820px){header{display:flex}aside{position:fixed;inset:0 auto 0 0;z-index:5;width:min(310px,86vw);transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}aside.open{transform:none;visibility:visible}}
+@media(min-width:821px){#shade{display:none}}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
 </style>
 </head>
 <body>
-<header><span class="logo">HSZA</span><button id="clear">Yeni söhbət</button></header>
-<main id="main"><div class="wrap" id="log" aria-live="polite"></div></main>
-<footer><div class="wrap">
-  <div class="modes" id="modes"></div>
-  <label class="opt" id="tallRow" hidden><input type="checkbox" id="tall"> Şaquli (telefon üçün)</label>
-  <label class="opt" id="bestRow" hidden><input type="checkbox" id="best" checked> Ən yüksək keyfiyyət (gündə təxminən 6 şəkil)</label>
-  <label class="opt" id="hdRow" hidden><input type="checkbox" id="hd"> Keyfiyyətli səs və fayl (Gemini)</label>
-  <form class="row" id="form"><textarea id="text" rows="1" aria-label="Mesaj"></textarea><button class="send" id="send">Göndər</button></form>
-</div></footer>
-<div id="login" hidden><form id="loginForm">
-  <h1>HSZA</h1><p>Saytın şifrəsini yaz.</p>
-  <label for="pw">Şifrə</label><input id="pw" type="password" autocomplete="current-password" required>
-  <p class="bad" id="loginErr" role="alert"></p><button class="send">Daxil ol</button>
-</form></div>
+<aside id="side">
+  <div class="logo">HSZA</div>
+  <button class="primary" id="new">Yeni söhbət</button>
+  <nav id="chats" aria-label="Söhbətlər"></nav>
+  <button class="side" id="openSkills">Skill-lər</button>
+  <button class="side" id="openLinks">Bağlantılar</button>
+</aside>
+<div id="shade" hidden></div>
+<div id="page">
+  <header><button id="menu" aria-label="Söhbətləri aç">☰</button><span>HSZA</span><button id="new2" aria-label="Yeni söhbət">＋</button></header>
+  <main id="main"><div class="wrap" id="log"></div></main>
+  <footer><div class="wrap">
+    <div class="modes" id="modes"></div>
+    <div class="opts" data-for="chat">
+      <select id="level" aria-label="Səviyyə"></select>
+      <select id="skill" aria-label="Skill"></select>
+      <label><input type="checkbox" id="deep"> Dərin axtarış</label>
+    </div>
+    <div class="opts" data-for="image"><label><input type="checkbox" id="best" checked> Ən yüksək keyfiyyət (gündə ~6)</label><label><input type="checkbox" id="tall"> Şaquli</label></div>
+    <div class="opts" data-for="video">
+      <select id="scenes" aria-label="Uzunluq"><option value="3">Qısa, 3 səhnə</option><option value="5" selected>Orta, 5 səhnə</option><option value="8">Uzun, 8 səhnə</option></select>
+      <label><input type="checkbox" id="vtall" checked> Şaquli</label>
+      <button class="plain" id="openEdit" type="button">Öz videomu editlə</button>
+    </div>
+    <div class="opts" data-for="tts"><select id="voice" aria-label="Səs növü">
+      <option value="device">Telefonun səsi (limitsiz)</option><option value="gemini">Gemini səsi</option><option value="eleven">ElevenLabs səsi</option><option value="sfx">ElevenLabs səs effekti</option></select></div>
+    <div id="files"></div>
+    <form class="row" id="form">
+      <button type="button" id="attach" aria-label="Fayl və ya şəkil əlavə et">＋</button><input type="file" id="file" multiple hidden>
+      <textarea id="text" rows="1" aria-label="Mesaj"></textarea>
+      <button class="primary" id="send">Göndər</button>
+    </form>
+  </div></footer>
+</div>
+
+<dialog id="skills"><h2>Skill-lər</h2><p class="dim small">Skill HSZA-ya bir işi necə görməli olduğunu öyrədir. Söhbətdə siyahıdan seçirsən.</p>
+  <div id="skillList"></div>
+  <form id="skillForm"><label class="field"><span>Ad</span><input class="in" id="skName" maxlength="40" required></label>
+  <label class="field"><span>Təlimat</span><textarea id="skText" rows="4" maxlength="6000" required placeholder="Məsələn: İngilis dili müəllimi kimi danış, səhvlərimi düzəlt."></textarea></label>
+  <div class="row"><button class="primary">Yadda saxla</button><button type="button" class="plain" data-close>Bağla</button></div></form></dialog>
+
+<dialog id="links"><h2>Bağlantılar</h2><p class="dim small">Açarlar Vercel-də Environment Variables bölməsinə yazılır, sonra Redeploy edilir.</p><div id="linkList"></div><p><button class="plain" data-close>Bağla</button></p></dialog>
+
+<dialog id="edit"><h2>Video editor</h2><p class="dim small">Bir neçə klip seçsən, ardıcıl birləşir. Videolar telefonundan çıxmır.</p>
+  <input type="file" id="clipFile" accept="video/*" multiple aria-label="Video seç"><div id="clips"></div>
+  <div class="two">
+    <label class="field"><span>Format</span><select class="in" id="eSize"><option value="0">Olduğu kimi</option><option value="720x1280">Şaquli 9:16</option><option value="1280x720">Üfüqi 16:9</option><option value="1080x1080">Kvadrat</option></select></label>
+    <label class="field"><span>Sürət</span><select class="in" id="eSpeed"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select></label>
+    <label class="field"><span>Filtr</span><select class="in" id="eFilter"><option value="none">Yoxdur</option><option value="saturate(1.45) contrast(1.08)">Canlı</option><option value="grayscale(1)">Ağ-qara</option><option value="sepia(.55)">Köhnə film</option><option value="brightness(1.2)">İşıqlı</option></select></label>
+    <label class="field"><span>Yazının yeri</span><select class="in" id="ePos"><option value="bottom">Aşağı</option><option value="top">Yuxarı</option></select></label>
+  </div>
+  <label class="field"><span>Videonun üstündəki yazı</span><input class="in" id="eText" maxlength="160"></label>
+  <label class="field"><span>Fon musiqisi (istəyə bağlı)</span><input type="file" id="eMusic" accept="audio/*"></label>
+  <label><input type="checkbox" id="eMute"> Videonun öz səsini sil</label>
+  <p id="eState" class="dim small" role="status"></p>
+  <div class="row"><button class="primary" id="eGo">Videonu hazırla</button><button class="plain" data-close>Bağla</button></div></dialog>
+
+<div id="login" hidden><form id="loginForm"><h1>HSZA</h1><p class="dim">Saytın şifrəsini yaz.</p>
+  <label for="pw">Şifrə</label><input class="in" id="pw" type="password" autocomplete="current-password" required>
+  <p class="bad" id="loginErr" role="alert"></p><button class="primary">Daxil ol</button></form></div>
+
 <script>
+'use strict';
 const $=id=>document.getElementById(id);
-const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
-const MODES={
-  chat:['Söhbət','Sual ver və ya kod istə'],
-  image:['Şəkil','Necə şəkil istəyirsən?'],
-  tts:['Səs','Səsləndiriləcək mətn']};
-const TRIES=[['chat','Mənə ilan oyunu yaz'],['image','Gecə Bakısı, yağışlı küçə, neon işıqlar'],['tts','Salam, mən HSZA. Tanış olaq!']];
-let mode='chat',busy=false,chat=[];
-try{chat=JSON.parse(store.get('hsza-chat'))||[]}catch{}
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const LEVELS={moon:['☾ Moon','ən sürətli'],mars:['● Mars','gündəlik'],saturn:['◍ Saturn','ağıllı'],jupiter:['◉ Jupiter','çox güclü'],sun:['☀ Sun','ən güclü']};
+const MODES={chat:['Söhbət','Sual ver və ya kod istə'],image:['Şəkil','Necə şəkil istəyirsən?'],video:['Video','Video nə haqqında olsun?'],tts:['Səs','Səsləndiriləcək mətn']};
+const TRIES=[['chat','Mənə səviyyəli ilan oyunu yaz'],['image','Gecə Bakısı, yağışlı küçə, neon işıqlar'],['video','Xəzər dənizinin necə yaranması haqqında qısa video']];
+const BUILTIN=[
+  {id:'b1',name:'Kod ustası',text:'Təcrübəli baş mühəndis kimi işlə. Əvvəl qısa plan ver, sonra tam, işlək, təmiz kod yaz. Kodu verməzdən əvvəl zehnində sınaqdan keçir, səhvləri düzəlt və sonda necə yoxlamalı olduğumu de.'},
+  {id:'b2',name:'Müəllim',text:'Səbirli müəllim kimi izah et. Sadə misaldan başla, addım-addım get, sonda məni yoxlamaq üçün bir sual ver. Ev tapşırığında birbaşa cavabdan əvvəl həll yolunu göstər.'},
+  {id:'b3',name:'Tərcüməçi',text:'Göndərdiyim mətni tərcümə et: Azərbaycan dilindədirsə ingiliscəyə, başqa dildədirsə Azərbaycan dilinə. Təbii səslənsin. Yalnız tərcüməni və lazımdırsa bir qısa qeyd ver.'}];
+const LINKS=[['groq','Groq','Moon və Saturn səviyyəsi','GROQ_API_KEY · console.groq.com'],['gemini','Gemini','Mars, Jupiter, Sun, şəkil oxuma, uzun yaddaş, səs','GEMINI_API_KEY · aistudio.google.com'],['cloudflare','Cloudflare','Şəkil və video səhnələri','CF_ACCOUNT_ID, CF_API_TOKEN · dash.cloudflare.com'],['tavily','Tavily','Dərin axtarış','TAVILY_API_KEY · tavily.com'],['eleven','ElevenLabs','Səs və səs effektləri','ELEVENLABS_API_KEY · elevenlabs.io']];
+let mode='chat',busy=false,stopper=null,pw='',keys={},cur=null,all=[],files=[],skills=[];
+try{skills=JSON.parse(ls.get('hsza-skills'))||[]}catch{}
 
-function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function btn(txt,fn){const b=el('button','',txt);b.type='button';b.onclick=fn;return b}
-function down(force){const m=$('main');if(force||m.scrollHeight-m.scrollTop-m.clientHeight<140)m.scrollTop=m.scrollHeight}
-function add(cls,txt){$('log').querySelector('.hello')?.remove();const e=el('div','msg '+cls,txt);$('log').append(e);down(true);return e}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function btn(t,f,c){const b=el('button',c||'',t);b.type='button';b.onclick=f;return b}
+function down(force){const m=$('main');if(force||m.scrollHeight-m.scrollTop-m.clientHeight<160)m.scrollTop=m.scrollHeight}
+function save(blob,name){const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
 
-async function api(body){
-  const r=await fetch('/api/hsza',{method:'POST',headers:{'Content-Type':'application/json','x-hsza-password':encodeURIComponent(store.get('hsza-pw')||pw)},body:JSON.stringify(body)});
-  if(!r.ok){
-    const j=await r.json().catch(()=>({}));
-    if(r.status===401)$('login').hidden=false;
-    throw new Error(j.error||(r.status===504?'Çox uzun çəkdi. Yenə sına.':'Xəta: '+r.status));
-  }
+/* ---- Yaddaş: söhbətlər bu cihazda, IndexedDB-də ---- */
+let dbp;
+function db(){return dbp||(dbp=new Promise((ok,bad)=>{const r=indexedDB.open('hsza',1);r.onupgradeneeded=()=>r.result.createObjectStore('chats',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error)}))}
+async function tx(m,f){const d=await db();return new Promise((ok,bad)=>{const t=d.transaction('chats',m),r=f(t.objectStore('chats'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>bad(t.error)})}
+let warned=false;
+async function keep(c){c.at=Date.now();if(!all.includes(c))all.push(c);side();try{await tx('readwrite',s=>s.put(c))}catch(e){console.error(e);if(!warned){warned=true;addNote('Söhbət bu cihazda yadda saxlanmadı, yaddaş dolu ola bilər.')}}}
+function side(){
+  $('chats').replaceChildren(...all.sort((a,b)=>b.at-a.at).map(c=>{
+    const d=el('div','chat'+(c===cur?' on':''));
+    const x=btn('×',async()=>{if(busy)return;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Sil?';setTimeout(()=>{delete x.dataset.sure;x.textContent='×'},3000);return}
+      all=all.filter(o=>o!==c);await tx('readwrite',s=>s.delete(c.id)).catch(()=>{});if(c===cur)fresh();side()});
+    x.setAttribute('aria-label','Sil: '+c.title);
+    d.append(btn(c.title,()=>{if(busy)return;cur=c;show();side();drawer(false)}),x);return d}));
+}
+function drawer(o){$('side').classList.toggle('open',o);$('shade').hidden=!o}
+function fresh(){if(busy)return;cur=null;show();side();drawer(false)}
+function push(m,title){if(!cur)cur={id:crypto.randomUUID(),title:(title||'Söhbət').slice(0,60),at:0,messages:[]};cur.messages.push(m);return keep(cur)}
+
+/* ---- Server ---- */
+async function api(body,signal){
+  const r=await fetch('/api/hsza',{method:'POST',signal,headers:{'Content-Type':'application/json','x-hsza-password':encodeURIComponent(pw)},body:JSON.stringify(body)});
+  if(!r.ok){const j=await r.json().catch(()=>({}));if(r.status===401)$('login').hidden=false;
+    throw new Error(j.error||{404:'Server faylı tapılmadı. GitHub-da api/hsza.js olmalıdır.',413:'Fayllar çox böyükdür.',504:'Çox uzun çəkdi. Yenə sına.'}[r.status]||'Xəta: '+r.status)}
   return r;
 }
-let pw='';
 
-// Cavab HTML kimi yox, mətn kimi qurulur, ona görə təhlükəsizdir
+/* ---- Cavabın göstərilməsi. Mətn heç vaxt HTML kimi işlədilmir ---- */
 function inline(p,s){
-  s.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).forEach(t=>{
+  s.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/).forEach(t=>{let m;
     if(/^`.+`$/.test(t))p.append(el('code','',t.slice(1,-1)));
     else if(/^\*\*.+\*\*$/.test(t))p.append(el('strong','',t.slice(2,-2)));
+    else if(m=t.match(/^\[(.+)\]\((https?:.+)\)$/)){const a=el('a','',m[1]);a.href=m[2];a.target='_blank';a.rel='noopener noreferrer';p.append(a)}
     else p.append(t)});
 }
-function render(box,src,done){
-  box.replaceChildren();
-  src.split('```').forEach((part,i)=>{
-    if(i%2===0){part.trim().split(/\n{2,}/).forEach(s=>{if(s){const p=el('p');inline(p,s.replace(/^#{1,6} (.+)$/gm,'**$1**').replace(/^[-*] /gm,'• '));box.append(p)}});return}
-    const nl=part.indexOf('\n'),lang=nl<0?'':part.slice(0,nl).trim(),code=nl<0?part:part.slice(nl+1);
-    const c=el('div','code'),h=el('div'),tools=el('span');h.append(el('span','',lang||'kod'),tools);
-    const pre=el('pre');pre.append(el('code','',code));c.append(h,pre);
-    if(done){
-      if(/^html?$/i.test(lang))tools.append(btn('İşə sal',e=>{
-        const f=c.querySelector('iframe');
-        if(f){f.remove();pre.hidden=false;e.target.textContent='İşə sal';return}
-        const n=el('iframe');n.setAttribute('sandbox','allow-scripts');n.title='Nəticə';n.srcdoc=code;c.append(n);pre.hidden=true;e.target.textContent='Kodu göstər'}));
-      tools.append(btn('Kopyala',e=>navigator.clipboard.writeText(code).then(()=>{e.target.textContent='Kopyalandı';setTimeout(()=>e.target.textContent='Kopyala',1500)},()=>{e.target.textContent='Alınmadı'})));
-    }
-    box.append(c)});
-  if(done){const a=el('div','acts');a.append(btn('Səsləndir',()=>{try{speak(src.replace(/```[\s\S]*?```/g,' '))}catch(e){alertIn(box,e.message)}}));box.append(a)}
-}
-function alertIn(box,m){box.append(el('p','bad',m))}
-
-function speak(t){
-  if(!window.speechSynthesis)throw new Error('Bu brauzer səsləndirməni dəstəkləmir.');
-  speechSynthesis.cancel();
-  const v=speechSynthesis.getVoices(),find=l=>v.find(x=>x.lang.toLowerCase().startsWith(l));
-  const az=find('az'),use=az||find('tr');
-  const u=new SpeechSynthesisUtterance(t);
-  u.lang=use?use.lang:'az-AZ';if(use)u.voice=use;
-  speechSynthesis.speak(u);
-  return az?'Azərbaycan səsi':use?'cihazda Azərbaycan səsi yoxdur, türk səsi istifadə olunur':'cihazın öz səsi';
-}
-
-async function doChat(t){
-  chat.push({role:'user',content:t});
-  const box=add('ai wait','Düşünürəm…');let out='';
-  try{
-    const r=await api({action:'chat',messages:chat.slice(-16)});
-    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
-    for(;;){
-      const{done,value}=await rd.read();if(done)break;
-      buf+=dec.decode(value,{stream:true});
-      const lines=buf.split('\n');buf=lines.pop();
-      for(const l of lines){if(!l.startsWith('data: {'))continue;
-        try{out+=JSON.parse(l.slice(6)).choices?.[0]?.delta?.content||''}catch{}}
-      if(out){box.classList.remove('wait');render(box,out,false);down()}
-    }
-    if(!out)throw new Error('Boş cavab gəldi. Yenə sına.');
-  }catch(e){if(!out){chat.pop();box.remove();throw e}}
-  box.classList.remove('wait');render(box,out,true);down();
-  chat.push({role:'assistant',content:out});chat=chat.slice(-40);store.set('hsza-chat',JSON.stringify(chat));
-}
-async function doMedia(action,t,box){
-  const blob=await(await api({action,text:t,tall:$('tall').checked,best:$('best').checked})).blob();
-  const url=URL.createObjectURL(blob),im=action==='image',m=el(im?'img':'audio');
-  if(im)m.alt=t;else m.controls=true;
-  m.src=url;
-  const a=el('a','','Yüklə');a.href=url;a.download=im?'hsza-sekil.'+(blob.type.split('/')[1]||'jpg').replace('jpeg','jpg'):'hsza-ses.wav';
-  const acts=el('div','acts');acts.append(a);box.replaceChildren(m,acts);
-  if(im)await m.decode().catch(()=>{});
-}
-const WAIT={image:'Şəkil çəkilir…',tts:'Səs hazırlanır…'};
-
-async function run(t){
-  if(busy||!t)return;busy=true;$('send').disabled=true;add('me',t);
-  const m=mode;let box;
-  try{
-    if(m==='chat')await doChat(t);
-    else if(m==='tts'&&!$('hd').checked){
-      const note=speak(t);box=add('ai');box.append(el('p','','Səsləndirilir: '+note+'.'));
-      const a=el('div','acts');a.append(btn('Yenə oxu',()=>speak(t)),btn('Dayandır',()=>speechSynthesis.cancel()));box.append(a);
-    }else{
-      box=add('ai wait',WAIT[m]);
-      await doMedia(m,t,box);
-      box.classList.remove('wait');
-    }
-  }catch(e){
-    box?.remove();add('ai bad',e.message==='Failed to fetch'?'İnternet bağlantısını yoxla.':e.message);
-    if(!$('text').value){$('text').value=t;grow()}
+function prose(box,src){
+  let list=null,rows=null,para=null;
+  const end=()=>{list=rows=para=null};
+  for(const l of src.split('\n')){let m;
+    if(!l.trim()){end();continue}
+    if(m=l.match(/^#{1,6}\s+(.*)/)){end();const h=el('h3');inline(h,m[1]);box.append(h)}
+    else if(/^\s*(---+|\*\*\*+)\s*$/.test(l))end();
+    else if(m=l.match(/^\s*(?:([-*•])|(\d+)[.)])\s+(.*)/)){const tag=m[1]?'UL':'OL';if(!list||list.tagName!==tag){end();list=el(tag);if(m[2])list.start=+m[2];box.append(list)}const i=el('li');inline(i,m[3]);list.append(i)}
+    else if(/^\s*\|.*\|\s*$/.test(l)){if(/^[\s|:-]+$/.test(l))continue;const head=!rows;if(head){end();const w=el('div','scroll');rows=el('table');w.append(rows);box.append(w)}
+      const tr=el('tr');l.trim().slice(1,-1).split('|').forEach(c=>{const d=el(head?'th':'td');inline(d,c.trim());tr.append(d)});rows.append(tr)}
+    else{if(para)para.append(el('br'));else{end();para=el('p');box.append(para)}inline(para,l)}
   }
-  busy=false;$('send').disabled=false;down(true);
 }
-function setMode(m){
-  mode=m;[...$('modes').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
-  $('text').placeholder=MODES[m][1];$('tallRow').hidden=$('bestRow').hidden=m!=='image';$('hdRow').hidden=m!=='tts';
+const EXT={html:'html',javascript:'js',js:'js',python:'py',py:'py',css:'css',json:'json',typescript:'ts',java:'java',cpp:'cpp','c++':'cpp',csharp:'cs',php:'php',sql:'sql',bash:'sh'};
+const CATCH='<script>addEventListener("error",e=>parent.postMessage({hszaError:e.message+" (sətir "+e.lineno+")"},"*"));addEventListener("unhandledrejection",e=>parent.postMessage({hszaError:String(e.reason)},"*"))<\/script>';
+function codeBox(lang,code,done){
+  const c=el('div','code'),h=el('div'),tools=el('span');h.append(el('span','',lang||'kod'),tools);
+  const pre=el('pre');pre.append(el('code','',code));c.append(h,pre);if(!done)return c;
+  if(/^html?$/i.test(lang)){
+    const full=btn('Tam ekran',()=>c.querySelector('iframe')?.requestFullscreen?.());full.hidden=true;
+    const fix=btn('Xətanı düzəlt',()=>{if(!busy)run('Kodu işə salanda bu xəta çıxdı, düzəlt və tam kodu ver: '+fix.dataset.err,'chat')});fix.hidden=true;
+    const play=btn('İşə sal',()=>{const f=c.querySelector('iframe');
+      if(f){f.remove();pre.hidden=false;full.hidden=true;play.textContent='İşə sal';return}
+      const n=el('iframe');n.setAttribute('sandbox','allow-scripts');n.allow='fullscreen';n.title='Nəticə';
+      n.srcdoc=/<head[^>]*>/i.test(code)?code.replace(/<head[^>]*>/i,x=>x+CATCH):CATCH+code;
+      c.append(n);pre.hidden=true;full.hidden=false;play.textContent='Kodu göstər';
+      const on=e=>{if(!n.isConnected)return removeEventListener('message',on);if(e.source===n.contentWindow&&e.data?.hszaError){fix.dataset.err=String(e.data.hszaError).slice(0,300);fix.hidden=false}};addEventListener('message',on)});
+    tools.append(play,full,fix);
+  }
+  tools.append(btn('Yüklə',()=>save(new Blob([code]),'hsza.'+(EXT[lang.toLowerCase()]||'txt'))),
+    btn('Kopyala',e=>{const b=e.target;navigator.clipboard.writeText(code).then(()=>b.textContent='Kopyalandı',()=>b.textContent='Alınmadı').then(()=>setTimeout(()=>b.textContent='Kopyala',1500))}));
+  return c;
 }
-function hello(){
-  const h=el('div','hello');h.append(el('h1','','Bu gün nə yaradaq?'),el('p','','Aşağıdan növü seç, sonra istədiyini öz sözlərinlə yaz.'));
-  TRIES.forEach(([m,t])=>{const b=btn(MODES[m][0]+': '+t,()=>{setMode(m);$('text').value=t;grow();$('text').focus()});b.className='try';h.append(b)});
+function render(box,src,done){
+  src.split(/^\s*```/m).forEach((part,i)=>{
+    if(i%2===0)return prose(box,part.replace(/^`*/,''));
+    const nl=part.indexOf('\n');box.append(codeBox(nl<0?'':part.slice(0,nl).trim(),nl<0?part:part.slice(nl+1),done))});
+}
+function draw(m){
+  if(m.role==='user'){const b=el('div','msg me');(m.files||[]).forEach(f=>{if(f.data){const i=el('img');i.src=f.data;i.alt=f.name;b.append(i)}else b.append(el('div','small','Fayl: '+f.name))});b.append(m.content);return b}
+  const b=el('div','msg ai');
+  if(m.media){const u=URL.createObjectURL(m.media.blob),k=m.media.kind,x=el({image:'img',video:'video',audio:'audio'}[k]);
+    if(k==='image')x.alt=m.content;else x.controls=true;if(k==='video')x.playsInline=true;x.src=u;
+    const a=el('div','acts');a.append(btn('Yüklə',()=>save(m.media.blob,m.media.name)));b.append(x,a);return b}
+  render(b,m.content,true);
+  if(m.sources?.length){const d=el('details');d.append(el('summary','small',m.sources.length+' mənbə'));const o=el('ol','small');m.sources.forEach(s=>{const i=el('li'),a=el('a','',s.title);if(/^https?:\/\//.test(s.url))a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';i.append(a);o.append(i)});d.append(o);b.append(d)}
+  if(m.note)b.append(el('p','dim small',m.note));
+  const a=el('div','acts');
+  if(m.more)a.append(btn('Davam et',()=>{if(!busy)run('Qaldığın yerdən davam et.','chat')}));
+  a.append(btn('Kopyala',e=>navigator.clipboard.writeText(m.content).then(()=>e.target.textContent='Kopyalandı',()=>{})),btn('Səsləndir',()=>{try{speak(m.content.replace(/```[\s\S]*?```/g,' ').replace(/[*#`|]/g,''))}catch(e){addNote(e.message)}}));
+  b.append(a);return b;
+}
+function put(n){$('log').querySelector('.hello')?.remove();$('log').append(n);down(true);return n}
+function addNote(t){return put(el('p','msg bad',t))}
+function show(){
+  if(cur){$('log').replaceChildren(...cur.messages.map(draw));down(true);return}
+  const h=el('div','hello');h.append(el('h1','','Bu gün nə yaradaq?'),el('p','dim','Növü aşağıdan seç, sonra istədiyini öz sözlərinlə yaz.'));
+  TRIES.forEach(([m,t])=>h.append(btn(MODES[m][0]+': '+t,()=>{setMode(m);$('text').value=t;grow();$('text').focus()},'try')));
   $('log').replaceChildren(h);
 }
+
+/* ---- Fayllar ---- */
+const libs={};
+function lib(u){return libs[u]||(libs[u]=new Promise((ok,bad)=>{const s=el('script');s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];bad(new Error('Fayl oxuyucu yüklənmədi, interneti yoxla.'))};document.head.append(s)}))}
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+async function readFile(f){
+  if(f.size>25e6)throw new Error(f.name+': fayl 25 MB-dan böyükdür.');
+  if(f.type.startsWith('image/')){
+    const bmp=await createImageBitmap(f).catch(()=>{throw new Error(f.name+': bu şəkil formatı açılmır. JPG və ya PNG sına.')});
+    const k=Math.min(1,1280/Math.max(bmp.width,bmp.height)),c=el('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);return{name:f.name,data:c.toDataURL('image/jpeg',.82)}}
+  let t='';
+  if(/\.pdf$/i.test(f.name)){await lib(CDN+'pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js';
+    const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+    for(let i=1;i<=d.numPages&&t.length<120000;i++)t+=(await(await d.getPage(i)).getTextContent()).items.map(x=>x.str+(x.hasEOL?'\n':'')).join('')+'\n\n';
+    if(!t.trim())throw new Error(f.name+': PDF-də mətn yoxdur (skan ola bilər). Səhifənin şəklini göndər.')}
+  else if(/\.docx$/i.test(f.name)){await lib(CDN+'mammoth/1.8.0/mammoth.browser.min.js');t=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+  else{t=await f.text();if(t.slice(0,4000).includes('\0'))throw new Error(f.name+': bu fayl növünü oxuya bilmirəm. Şəkil, PDF, Word, mətn və kod faylları olar.')}
+  return{name:f.name,text:t.slice(0,120000)+(t.length>120000?'\n[fayl uzundur, qalanı kəsildi]':'')};
+}
+async function addFiles(list){for(const f of list){if(files.length>=5){addNote('Bir mesajda ən çoxu 5 fayl olar.');break}try{files.push(await readFile(f))}catch(e){addNote(e.message)}}chips()}
+function chips(){$('files').replaceChildren(...files.map(f=>{const b=btn(f.name+' ×',()=>{files=files.filter(x=>x!==f);chips()});b.setAttribute('aria-label','Çıxar: '+f.name);return b}))}
+
+/* Bütün söhbəti göndərir. Server böyük yaddaşı olan modelə keçir */
+function history(){
+  const out=[];let room=3.4e6,imgs=4;
+  for(const m of [...cur.messages].reverse()){
+    let t=m.media?`[HSZA ${{image:'şəkil',video:'video',audio:'səs'}[m.media.kind]} yaratdı: ${m.content}]`:m.content;const parts=[];
+    (m.files||[]).forEach(f=>{if(f.text!=null)t+=`\n\n<fayl ad="${f.name}">\n${f.text}\n</fayl>`;else if(imgs-->0)parts.push({type:'image_url',image_url:{url:f.data}})});
+    const c=parts.length?[{type:'text',text:t||'Bu şəklə bax.'},...parts]:t,n=JSON.stringify(c).length*1.15;
+    if(out.length&&n>room)break;room-=n;out.unshift({role:m.role,content:c});
+  }
+  return out;
+}
+const allSkills=()=>[...BUILTIN,...skills];
+
+async function doChat(signal){
+  const box=put(el('div','msg ai')),state=el('p','dim','Düşünürəm…');box.append(state);
+  const m={role:'assistant',content:''};const notes=[];let buf='',err='',t0=0;
+  try{
+    const r=await api({action:'chat',level:$('level').value,deep:$('deep').checked,skill:allSkills().find(s=>s.id===$('skill').value)?.text,messages:history()},signal);
+    const rd=r.body.getReader(),dec=new TextDecoder();
+    for(;;){
+      const{done,value}=await rd.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+      for(const l of lines){if(!l.startsWith('data:'))continue;let j;try{j=JSON.parse(l.slice(5))}catch{continue}
+        const h=j.hsza;
+        if(h){if(h.status)state.textContent=h.status;if(h.sources)m.sources=h.sources;if(h.error)err=h.error;
+          if(h.spare)notes.push('Seçdiyin səviyyə bu mesajı götürə bilmədi, ehtiyat model cavab verdi ('+h.model+').');
+          if(h.cut)notes.push('Söhbət çox uzundur, ən köhnə mesajlar bu cavabda nəzərə alınmadı.');continue}
+        if(j.error)err='Model xəta verdi. Yenə sına.';
+        const ch=j.choices?.[0];m.content+=ch?.delta?.content||'';if(ch?.finish_reason==='length')m.more=true}
+      if(m.content&&Date.now()-t0>120){t0=Date.now();box.replaceChildren();render(box,m.content,false);down()}
+    }
+  }catch(e){if(e.name==='AbortError')notes.push('Dayandırıldı.');else err=e.message}
+  box.remove();
+  if(!m.content)throw new Error(err||(signal.aborted?'Dayandırıldı.':'Boş cavab gəldi. Yenə sına.'));
+  if(err)notes.push(err);if(notes.length)m.note=notes.join(' ');
+  put(draw(m));await push(m);
+}
+
+/* ---- Səs ---- */
+function speak(t){
+  if(!window.speechSynthesis)throw new Error('Bu brauzer səsləndirməni dəstəkləmir.');
+  speechSynthesis.cancel();const v=speechSynthesis.getVoices(),find=l=>v.find(x=>x.lang.toLowerCase().startsWith(l)),az=find('az'),use=az||find('tr');
+  const u=new SpeechSynthesisUtterance(t);u.lang=use?use.lang:'az-AZ';if(use)u.voice=use;speechSynthesis.speak(u);
+  return az?'Azərbaycan səsi':use?'cihazda Azərbaycan səsi yoxdur, türk səsi oxuyur':'cihazın öz səsi';
+}
+async function media(kind,blob,prompt,name){const m={role:'assistant',content:prompt,media:{kind,blob,name}};put(draw(m));await push(m)}
+
+/* ---- Video: canvas + MediaRecorder, hamısı cihazda ---- */
+const TYPES=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+function recorder(canvas,ac){
+  const type=window.MediaRecorder&&canvas.captureStream&&TYPES.find(t=>MediaRecorder.isTypeSupported(t));
+  if(!type)throw new Error('Bu brauzer video hazırlaya bilmir. Yeni Chrome ilə sına.');
+  const out=ac.createMediaStreamDestination(),s=canvas.captureStream(30);out.stream.getAudioTracks().forEach(t=>s.addTrack(t));
+  const r=new MediaRecorder(s,{mimeType:type,videoBitsPerSecond:5e6}),parts=[];r.ondataavailable=e=>e.data.size&&parts.push(e.data);
+  return{out,start(){r.start(1000)},stop:()=>new Promise(ok=>{r.onstop=()=>{s.getTracks().forEach(t=>t.stop());ok(new Blob(parts,{type:type.split(';')[0]}))};r.stop()})};
+}
+const extOf=b=>b.type.includes('mp4')?'.mp4':'.webm';
+function caption(g,w,h,t,pos){
+  if(!t)return;const fs=Math.round(Math.min(w,h)*.052);g.font=`700 ${fs}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  const lines=[];let l='';for(const x of t.split(/\s+/)){if(l&&g.measureText(l+' '+x).width>w*.84){lines.push(l);l=x}else l=l?l+' '+x:x}lines.push(l);
+  const lh=fs*1.3,y0=pos==='top'?h*.08+lh/2:h*.92-lh*(lines.length-.5);
+  g.lineJoin='round';g.lineWidth=fs*.24;g.strokeStyle='#000c';g.fillStyle='#fff';
+  lines.forEach((x,i)=>{g.strokeText(x,w/2,y0+i*lh);g.fillText(x,w/2,y0+i*lh)});
+}
+function cover(g,src,sw,sh,w,h,z=1,px=0){const k=Math.max(w/sw,h/sh)*z,dw=sw*k,dh=sh*k;g.drawImage(src,(w-dw)/2+px*(dw-w)/2,(h-dh)/2,dw,dh)}
+const frame=()=>new Promise(ok=>{let d=false;const f=()=>{if(!d){d=true;ok()}};requestAnimationFrame(f);setTimeout(f,120)});
+const check=s=>{if(s?.aborted)throw new DOMException('','AbortError')};
+
+async function makeVideo(t,signal,ac){
+  const box=put(el('p','msg dim','Ssenari yazılır…')),tall=$('vtall').checked;
+  try{
+    const{scenes}=await(await api({action:'script',text:t,scenes:+$('scenes').value},signal)).json();
+    const pics=[];for(const[i,s]of scenes.entries()){box.textContent=`Səhnə çəkilir: ${i+1} / ${scenes.length}`;
+      pics.push(await createImageBitmap(await(await api({action:'image',text:s.image,ready:true,tall},signal)).blob()))}
+    box.textContent='Səsləndirilir…';let voice=null,why='';
+    const use=keys.gemini?'gemini':keys.eleven?'eleven':'';
+    if(use)try{voice=await ac.decodeAudioData(await(await api({action:'tts',voice:use,text:scenes.map(s=>s.say).join('\n\n')},signal)).arrayBuffer())}catch(e){check(signal);why=e.message}
+    else why='GEMINI_API_KEY yoxdur.';
+    const w=tall?720:1280,h=tall?1280:720,c=el('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),r=recorder(c,ac);
+    const len=scenes.map(s=>s.say.length+12),sum=len.reduce((a,b)=>a+b),total=voice?voice.duration+.6:scenes.reduce((a,s)=>a+Math.max(3.5,s.say.length/14),0);
+    let src;if(voice){src=ac.createBufferSource();src.buffer=voice;src.connect(r.out)}
+    cover(g,pics[0],pics[0].width,pics[0].height,w,h);r.start();src?.start();const t0=performance.now();
+    try{for(;;){check(signal);const now=(performance.now()-t0)/1000;if(now>=total)break;
+      let i=0,a=0;while(i<scenes.length-1&&now>=a+len[i]/sum*total){a+=len[i]/sum*total;i++}
+      const d=len[i]/sum*total,p=Math.min(1,(now-a)/d),b=pics[i];
+      cover(g,b,b.width,b.height,w,h,1.04+.1*(i%2?1-p:p),(i%2?1:-1)*(p-.5)*.5);
+      if(i&&now-a<.4){g.globalAlpha=1-(now-a)/.4;const q=pics[i-1];cover(g,q,q.width,q.height,w,h,1.09);g.globalAlpha=1}
+      caption(g,w,h,scenes[i].say,'bottom');box.textContent=`Video yığılır: ${Math.round(now/total*100)}%. Bu səhifədə qal.`;await frame()}
+    }finally{try{src?.stop()}catch{}}
+    const blob=await r.stop();box.remove();await media('video',blob,t,'hsza-video'+extOf(blob));
+    if(why)addNote('Video səssiz alındı: '+why);
+  }finally{box.remove()}
+}
+
+let clips=[],editAC=null;
+function clipRows(){
+  $('clips').replaceChildren(...clips.map((c,i)=>{const d=el('div','clip'),two=el('div','two');d.append(el('div','small',`${i+1}. ${c.name} (${c.v.duration.toFixed(1)} san)`));
+    [['a','Başlanğıc, san'],['b','Son, san']].forEach(([k,n])=>{const l=el('label','field'),x=el('input','in');x.type='number';x.min=0;x.max=c.v.duration;x.step=.1;x.value=c[k].toFixed(1);x.onchange=()=>{c[k]=Math.min(c.v.duration,Math.max(0,+x.value||0))};l.append(el('span','',n),x);two.append(l)});
+    d.append(two,btn('Çıxar',()=>{clips=clips.filter(x=>x!==c);clipRows()},'small'));return d}));
+}
+$('clipFile').onchange=async e=>{for(const f of e.target.files){const v=el('video');v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(f);
+  try{await new Promise((ok,bad)=>{v.onloadeddata=ok;v.onerror=()=>bad()});
+    if(!Number.isFinite(v.duration)){v.currentTime=1e7;await new Promise(ok=>{v.ondurationchange=()=>Number.isFinite(v.duration)&&ok();setTimeout(ok,3000)})}
+    if(!Number.isFinite(v.duration))throw 0;clips.push({v,name:f.name,a:0,b:v.duration})}catch{$('eState').textContent=f.name+': bu video açılmadı.'}}e.target.value='';clipRows()};
+$('eGo').onclick=async()=>{
+  if(busy)return;const S=$('eState');if(!clips.length){S.textContent='Əvvəlcə video seç.';return}
+  if(clips.some(c=>c.b-c.a<.2)){S.textContent='Klipin sonu başlanğıcından sonra olmalıdır.';return}
+  busy=true;$('eGo').disabled=true;const ac=editAC=editAC||new(window.AudioContext||webkitAudioContext)();
+  try{
+    await ac.resume();const v0=clips[0].v;let w,h;
+    if($('eSize').value!=='0')[w,h]=$('eSize').value.split('x').map(Number);else{const k=Math.min(1,1280/Math.max(v0.videoWidth,v0.videoHeight));w=Math.round(v0.videoWidth*k/2)*2;h=Math.round(v0.videoHeight*k/2)*2}
+    const c=el('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),r=recorder(c,ac),speed=+$('eSpeed').value,filter=$('eFilter').value;
+    let mus;const mf=$('eMusic').files[0];if(mf){const b=await ac.decodeAudioData(await mf.arrayBuffer()).catch(()=>{throw new Error('Musiqi faylı açılmadı.')});mus=ac.createBufferSource();mus.buffer=b;mus.loop=true;const q=ac.createGain();q.gain.value=$('eMute').checked?.9:.35;mus.connect(q).connect(r.out)}
+    const total=clips.reduce((n,x)=>n+x.b-x.a,0);let past=0,on=false;
+    for(const x of clips){const v=x.v;v.playbackRate=speed;v.muted=$('eMute').checked;
+      if(Math.abs(v.currentTime-x.a)>.01){v.currentTime=x.a;await new Promise(ok=>{v.onseeked=ok;setTimeout(ok,4000)})}
+      await v.play();
+      if(!on){r.start();mus?.start();on=true}
+      if(!v.muted){x.node=x.node||ac.createMediaElementSource(v);x.node.connect(r.out)}
+      while(!v.ended&&v.currentTime<x.b){g.filter=filter;cover(g,v,v.videoWidth,v.videoHeight,w,h);g.filter='none';caption(g,w,h,$('eText').value.trim(),$('ePos').value);
+        S.textContent=`Hazırlanır: ${Math.min(99,Math.round((past+v.currentTime-x.a)/total*100))}%. Bu səhifədə qal.`;await frame()}
+      v.pause();x.node?.disconnect();past+=x.b-x.a}
+    try{mus?.stop()}catch{}
+    const blob=await r.stop();$('edit').close();S.textContent='';clips=[];clipRows();
+    await push({role:'user',content:'Videonu editlə'},'Video edit');show();await media('video',blob,'Editlənmiş video','hsza-edit'+extOf(blob));
+  }catch(e){console.error(e);S.textContent='Alınmadı: '+e.message}
+  busy=false;$('eGo').disabled=false;side();
+};
+
+/* ---- Göndərmə ---- */
+async function run(t,m=mode){
+  if(busy)return;const mine=m==='chat'?files:[];if(!t&&!mine.length)return;
+  const ac=m==='video'?new(window.AudioContext||webkitAudioContext)():null;ac?.resume();
+  busy=true;stopper=new AbortController();$('send').textContent='Dayandır';$('send').type='button';
+  const msg={role:'user',content:t};if(mine.length){msg.files=mine;files=[];chips()}
+  put(draw(msg));
+  try{
+    await push(msg,t||mine[0].name);const sig=stopper.signal;
+    if(m==='chat')await doChat(sig);
+    else if(m==='video')await makeVideo(t,sig,ac);
+    else if(m==='tts'&&$('voice').value==='device'){const a={role:'assistant',content:'Səsləndirilir: '+speak(t)+'.'};const b=draw(a);b.querySelector('.acts').replaceChildren(btn('Yenə oxu',()=>speak(t)),btn('Dayandır',()=>speechSynthesis.cancel()));put(b)}
+    else{const w=put(el('p','msg dim',m==='image'?'Şəkil çəkilir…':'Səs hazırlanır…')),v=$('voice').value;
+      try{const blob=await(await api(m==='image'?{action:'image',text:t,best:$('best').checked,tall:$('tall').checked}:{action:v==='sfx'?'sfx':'tts',voice:v,text:t},sig)).blob();w.remove();
+        const x=(blob.type.split('/')[1]||'bin').replace('jpeg','jpg').replace('mpeg','mp3');await media(m==='image'?'image':'audio',blob,t,(m==='image'?'hsza-sekil.':'hsza-ses.')+x)}finally{w.remove()}}
+  }catch(e){addNote(e.name==='AbortError'?'Dayandırıldı.':e.message==='Failed to fetch'?'İnternet bağlantısını yoxla.':e.message);if(!$('text').value){$('text').value=t;grow()}}
+  ac?.close();busy=false;$('send').textContent='Göndər';$('send').type='submit';down();
+}
+function setMode(m){mode=m;[...$('modes').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));document.querySelectorAll('[data-for]').forEach(o=>o.hidden=o.dataset.for!==m);$('attach').hidden=$('files').hidden=m!=='chat';$('text').placeholder=MODES[m][1]}
 function grow(){const t=$('text');t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
+function fillSkills(){
+  const v=ls.get('hsza-skill')||'';$('skill').replaceChildren(new Option('Skill yoxdur',''),...allSkills().map(s=>new Option(s.name,s.id)));$('skill').value=v;if($('skill').selectedIndex<0)$('skill').value='';
+  $('skillList').replaceChildren(...allSkills().map(s=>{const d=el('div','item');d.append(el('span','',s.name));d.append(skills.includes(s)?btn('Sil',()=>{skills=skills.filter(x=>x!==s);ls.set('hsza-skills',JSON.stringify(skills));fillSkills()},'bad'):el('span','dim small','hazır'));return d}));
+}
+function fillLinks(){$('linkList').replaceChildren(...LINKS.map(([k,n,w,h])=>{const d=el('div','item'),l=el('div');l.append(el('strong','',n),el('div','small',w));if(!keys[k])l.append(el('div','small dim',h));d.append(l,el('span',keys[k]?'small':'small bad',keys[k]?'Qoşulub':'Qoşulmayıb'));return d}))}
+async function login(p){pw=p;const j=await(await api({action:'login'})).json();keys=j.keys||{};fillLinks()}
 
 Object.entries(MODES).forEach(([m,[n]])=>{const b=btn(n,()=>setMode(m));b.dataset.m=m;$('modes').append(b)});
-$('form').onsubmit=e=>{e.preventDefault();if(busy)return;const t=$('text').value.trim();$('text').value='';grow();run(t)};
+Object.entries(LEVELS).forEach(([k,[n,d]])=>$('level').append(new Option(n+' · '+d,k)));
+$('level').value=ls.get('hsza-level')||'mars';if($('level').selectedIndex<0)$('level').value='mars';
+$('level').onchange=()=>ls.set('hsza-level',$('level').value);$('skill').onchange=()=>ls.set('hsza-skill',$('skill').value);
+$('form').onsubmit=e=>{e.preventDefault();if(busy)return;const t=$('text').value.trim();if(!t&&!(mode==='chat'&&files.length))return;$('text').value='';grow();run(t)};
+$('send').onclick=e=>{if(busy){e.preventDefault();stopper?.abort()}};
 $('text').oninput=grow;
-$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('form').requestSubmit()}};
-$('clear').onclick=()=>{if(busy)return;chat=[];store.del('hsza-chat');hello()};
-$('loginForm').onsubmit=async e=>{
-  e.preventDefault();pw=$('pw').value;store.set('hsza-pw',pw);$('loginErr').textContent='';
-  try{await api({action:'login'});$('login').hidden=true}catch(x){store.del('hsza-pw');$('loginErr').textContent=x.message}};
-setMode('chat');
-if(chat.length)chat.forEach(m=>{if(m.role==='user')add('me',m.content);else render(add('ai'),m.content,true)});else hello();
-$('login').hidden=!!store.get('hsza-pw');
-window.speechSynthesis?.getVoices();
+$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!busy)$('form').requestSubmit()}};
+$('text').onpaste=e=>{const f=[...e.clipboardData.files];if(f.length&&mode==='chat'){e.preventDefault();addFiles(f)}};
+$('page').ondragover=e=>e.preventDefault();$('page').ondrop=e=>{e.preventDefault();if(e.dataTransfer.files.length){setMode('chat');addFiles(e.dataTransfer.files)}};
+$('attach').onclick=()=>$('file').click();$('file').onchange=async e=>{await addFiles([...e.target.files]);e.target.value=''};
+$('new').onclick=$('new2').onclick=fresh;$('menu').onclick=()=>drawer(true);$('shade').onclick=()=>drawer(false);
+$('openSkills').onclick=()=>$('skills').showModal();$('openLinks').onclick=()=>$('links').showModal();$('openEdit').onclick=()=>$('edit').showModal();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{if(!busy)b.closest('dialog').close()});
+$('skillForm').onsubmit=e=>{e.preventDefault();const s={id:crypto.randomUUID(),name:$('skName').value.trim(),text:$('skText').value.trim()};if(!s.name||!s.text)return;skills.push(s);ls.set('hsza-skills',JSON.stringify(skills));ls.set('hsza-skill',s.id);e.target.reset();fillSkills()};
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginErr').textContent='';try{await login($('pw').value);ls.set('hsza-pw',pw);$('login').hidden=true}catch(x){$('loginErr').textContent=x.message}};
+(async()=>{
+  setMode('chat');fillSkills();fillLinks();show();window.speechSynthesis?.getVoices();
+  const p=ls.get('hsza-pw');if(p)login(p).catch(e=>{if($('login').hidden)addNote(e.message)});else $('login').hidden=false;
+  try{all=await tx('readonly',s=>s.getAll());
+    const old=JSON.parse(ls.get('hsza-chat')||'[]');if(old.length){await keep({id:crypto.randomUUID(),title:(old[0].content||'Köhnə söhbət').slice(0,60),messages:old});ls.del('hsza-chat')}side()}catch(e){console.error(e)}
+})();
 </script>
 </body>
 </html>
