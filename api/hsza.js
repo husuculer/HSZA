@@ -262,7 +262,9 @@ async function cloudflareError(r, id) {
     codes = list.map(e => Number(e.code));
   } catch {}
   msg = String(msg).replace(/\s+/g, ' ').slice(0, 250);
-  if (/flagged|nsfw|safety|moderat/i.test(msg)) return new Err(400, 'Cloudflare-in təhlükəsizlik filtri bu təsviri qəbul etmədi. Başqa sözlərlə yaz.');
+  if (codes.includes(3030) || /flagged|nsfw/i.test(msg)) {
+    return Object.assign(new Err(400, 'Cloudflare filtri bu şəkli 3 cəhddə də qəbul etmədi. Filtr bəzən səhv edir: bir az sonra yenə sına və ya marka, loqo, qəza kimi sözlər olmadan yaz.'), { flagged: true });
+  }
   if (r.status === 429) return new Err(429, 'Şəkil limiti doldu. Gündəlik limit Bakı vaxtı ilə 04:00-da yenilənir.');
   if (codes.some(c => c === 7000 || c === 7003) || /could not route|object identifier/i.test(msg)) {
     return new Err(502, 'CF_ACCOUNT_ID səhvdir. Cloudflare-də Workers AI → Use REST API səhifəsindən Account ID-ni yenidən kopyala.');
@@ -371,12 +373,12 @@ const actions = {
     const id = need('CF_ACCOUNT_ID', 'Şəkil'), token = need('CF_API_TOKEN', 'Şəkil');
     let prompt = text(b.text, 2000);
     if (!b.ready) {
-      prompt = await askText('Turn the user text into one English prompt for an image model, under 120 words. Keep every subject and detail the user gave. You may add fitting lighting, composition and style, but no new subjects. Any text that must appear in the picture stays in its original language inside quotes. Output only the prompt.', prompt)
+      prompt = await askText('Turn the user text into one English prompt for an image model, under 120 words. Keep every subject and detail the user gave. You may add fitting lighting, composition and style, but no new subjects. If the user names no brand, describe vehicles, clothes and products as generic and unbranded, with no logos, badges or readable number plates. Any text that must appear in the picture stays in its original language inside quotes. Output only the prompt.', prompt)
         .catch(e => { console.error('prompt', e.message); return ''; }) || prompt;
     }
-    const draw = (model, long, short) => {
+    const draw = (model, long, short, extra = '') => {
       const form = new FormData();
-      form.append('prompt', prompt);
+      form.append('prompt', prompt + extra);
       form.append('width', String(b.tall ? short : long));
       form.append('height', String(b.tall ? long : short));
       return fetch(`${URLS.cf}/accounts/${id}/ai/run/${model}`, {
@@ -386,8 +388,15 @@ const actions = {
     let r = b.best ? await draw(IMAGE_BEST, 1664, 1248) : await draw(IMAGE_FAST, 1280, 720);
     if (!r.ok) {
       let why = await cloudflareError(r, id);
-      // Ölçü və ya model problemi ola bilər: standart ölçü ilə bir dəfə də sına
-      if (why.retry) {
+      if (why.flagged) {
+        // FLUX.2 filtri bəzən adi şəkli, xüsusən loqoya oxşar detalı səhvən rədd edir.
+        // Eyni filtrlə, loqosuz təsvirlə ən çoxu 2 dəfə də sına.
+        for (let i = 0; i < 2 && !r.ok && why.flagged; i++) {
+          r = await draw(IMAGE_FAST, 1280, 720, ' Generic unbranded design, no logos, no badges, no text.');
+          if (!r.ok) why = await cloudflareError(r, id);
+        }
+      } else if (why.retry) {
+        // Ölçü və ya model problemi ola bilər: standart ölçü ilə bir dəfə də sına
         r = await draw(IMAGE_FAST, 1024, 1024);
         if (!r.ok) why = await cloudflareError(r, id);
       }
@@ -404,7 +413,7 @@ const actions = {
   async script(b, res) {
     const n = Math.min(8, Math.max(3, Number(b.scenes) || 5));
     const j = parseJson(await askText(
-      `Write a short narrated video. Return only JSON: {"scenes":[{"say":"...","image":"..."}]} with exactly ${n} scenes. "say" is 1-2 short spoken sentences in the language of the user's text. "image" is a detailed English image prompt for that scene, with the same visual style and the same character descriptions repeated in every scene, and no text in the picture.`,
+      `Write a short narrated video. Return only JSON: {"scenes":[{"say":"...","image":"..."}]} with exactly ${n} scenes. "say" is 1-2 short spoken sentences in the language of the user's text. "image" is a detailed English image prompt for that scene, with the same visual style and the same character descriptions repeated in every scene, generic unbranded objects with no logos, and no text in the picture.`,
       text(b.text, 2000)));
     const scenes = (j?.scenes || []).filter(s => typeof s?.say === 'string' && typeof s?.image === 'string')
       .slice(0, n).map(s => ({ say: s.say.slice(0, 400), image: s.image.slice(0, 1500) }));
